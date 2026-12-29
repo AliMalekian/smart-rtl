@@ -1,0 +1,18 @@
+/* Smart RTL - Automatic BiDi styling for Markdown previews */
+/* Detects RTL paragraphs automatically via unicode-bidi: plaintext */
+/* while forcing code blocks, inline code, and URLs strictly LTR.   */
+
+p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+pre, code, kbd, samp {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: left !important;
+}
+
+a {
+  unicode-bidi: isolate;
+}

@@ -1,0 +1,46 @@
+{
+  "name": "smart-rtl",
+  "displayName": "Smart RTL",
+  "description": "Automatic bidirectional (RTL/LTR) styling for Persian, Arabic, Hebrew, and Urdu Markdown previews while keeping code blocks strictly LTR.",
+  "version": "1.0.0",
+  "publisher": "AliMalekian",
+  "license": "MIT",
+  "icon": "assets/logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AliMalekian/smart-rtl.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters",
+    "Visualization"
+  ],
+  "keywords": [
+    "rtl",
+    "persian",
+    "farsi",
+    "arabic",
+    "hebrew",
+    "urdu",
+    "bidi",
+    "markdown"
+  ],
+  "activationEvents": [
+    "onCommand:smartRtl.openPreview"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "markdown.previewStyles": [
+      "./styles/smart-rtl.css"
+    ],
+    "commands": [
+      {
+        "command": "smartRtl.openPreview",
+        "title": "Smart RTL: Open Bidirectional Preview"
+      }
+    ]
+  }
+}
