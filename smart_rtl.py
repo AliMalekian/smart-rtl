@@ -29,7 +29,7 @@ def load_default_font() -> str:
                 return font.strip()
     except Exception:
         pass
-    return "Tahoma"
+    return ""
 
 
 def save_default_font(font_family: str) -> Path:
@@ -86,7 +86,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <title>{title}</title>
 <style>
   body {{
-    font-family: "{font_family}", "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+    font-family: {font_css};
     max-width: 820px;
     margin: 32px auto;
     padding: 0 20px;
@@ -187,12 +187,17 @@ def render_markdown(md_text: str) -> str:
     return "\n".join(out)
 
 
-def convert_file(src: Path, dst: Path, font_family: str = "Tahoma") -> None:
+def convert_file(src: Path, dst: Path, font_family: Optional[str] = None) -> None:
     text = src.read_text(encoding="utf-8")
     body = render_markdown(text)
+    universal_stack = 'system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif'
+    if font_family:
+        font_css = f'"{html.escape(font_family)}", {universal_stack}'
+    else:
+        font_css = universal_stack
     page = HTML_TEMPLATE.format(
         title=html.escape(src.name),
-        font_family=html.escape(font_family),
+        font_css=font_css,
         body=body,
     )
     dst.write_text(page, encoding="utf-8")
