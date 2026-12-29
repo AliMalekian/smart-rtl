@@ -1,8 +1,8 @@
 {
   "name": "smart-rtl",
   "displayName": "Smart RTL",
-  "description": "Automatic bidirectional (RTL/LTR) styling for Persian, Arabic, Hebrew, and Urdu Markdown previews while keeping code blocks strictly LTR.",
-  "version": "1.0.0",
+  "description": "Automatic bidirectional (RTL/LTR) plugin with system font picker, live toolbar buttons, and strict LTR code blocks for Persian, Arabic, Hebrew, and Urdu.",
+  "version": "1.1.0",
   "publisher": "AliMalekian",
   "license": "MIT",
   "icon": "assets/logo.png",
@@ -26,21 +26,70 @@
     "hebrew",
     "urdu",
     "bidi",
-    "markdown"
+    "markdown",
+    "fonts"
   ],
   "activationEvents": [
-    "onCommand:smartRtl.openPreview"
+    "onStartupFinished",
+    "onCommand:smartRtl.openPreview",
+    "onCommand:smartRtl.selectFont",
+    "onCommand:smartRtl.toggleEnabled"
   ],
   "main": "./extension.js",
   "contributes": {
     "markdown.previewStyles": [
       "./styles/smart-rtl.css"
     ],
+    "configuration": {
+      "title": "Smart RTL",
+      "properties": {
+        "smartRtl.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic RTL/LTR direction detection in Smart RTL previews."
+        },
+        "smartRtl.fontFamily": {
+          "type": "string",
+          "default": "Tahoma",
+          "description": "System font family used for RTL and prose text in Smart RTL previews."
+        },
+        "smartRtl.fontSize": {
+          "type": "number",
+          "default": 15,
+          "description": "Base font size (px) in Smart RTL previews."
+        }
+      }
+    },
     "commands": [
       {
         "command": "smartRtl.openPreview",
-        "title": "Smart RTL: Open Bidirectional Preview"
+        "title": "Smart RTL: Open Bidirectional Preview",
+        "icon": "$(arrow-both)"
+      },
+      {
+        "command": "smartRtl.selectFont",
+        "title": "Smart RTL: Select System Font",
+        "icon": "$(symbol-text)"
+      },
+      {
+        "command": "smartRtl.toggleEnabled",
+        "title": "Smart RTL: Toggle RTL On/Off",
+        "icon": "$(globe)"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "editorLangId == markdown || editorLangId == plaintext",
+          "command": "smartRtl.openPreview",
+          "group": "navigation"
+        },
+        {
+          "when": "editorLangId == markdown || editorLangId == plaintext",
+          "command": "smartRtl.selectFont",
+          "group": "navigation"
+        }
+      ]
+    }
   }
 }

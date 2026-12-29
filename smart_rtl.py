@@ -11,9 +11,47 @@ from __future__ import annotations
 import argparse
 import html
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
+
+FALLBACK_FONTS = [
+    "Vazirmatn",
+    "Tahoma",
+    "Segoe UI",
+    "IRANSans",
+    "Noto Sans Arabic",
+    "Arial",
+]
+
+
+def list_system_fonts() -> List[str]:
+    try:
+        if sys.platform == "win32":
+            cmd = [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "Add-Type -AssemblyName System.Drawing; "
+                "(New-Object System.Drawing.Text.InstalledFontCollection).Families.Name | Sort-Object -Unique",
+            ]
+            out = subprocess.check_output(cmd, text=True, timeout=6, stderr=subprocess.DEVNULL)
+            fonts = [line.strip() for line in out.splitlines() if line.strip()]
+            if fonts:
+                return fonts
+        else:
+            out = subprocess.check_output(["fc-list", ":", "family"], text=True, timeout=6, stderr=subprocess.DEVNULL)
+            seen = set()
+            for line in out.splitlines():
+                for part in line.split(","):
+                    if part.strip():
+                        seen.add(part.strip())
+            if seen:
+                return sorted(seen)
+    except Exception:
+        pass
+    return list(FALLBACK_FONTS)
 
 RTL_RE = re.compile(r"[\u0590-\u08FF\uFB1D-\uFDFD\uFE70-\uFEFC]")
 LTR_RE = re.compile(r"[A-Za-z]")
@@ -27,7 +65,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <title>{title}</title>
 <style>
   body {{
-    font-family: system-ui, -apple-system, "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    font-family: "{font_family}", "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
     max-width: 820px;
     margin: 32px auto;
     padding: 0 20px;
@@ -128,10 +166,14 @@ def render_markdown(md_text: str) -> str:
     return "\n".join(out)
 
 
-def convert_file(src: Path, dst: Path) -> None:
+def convert_file(src: Path, dst: Path, font_family: str = "Tahoma") -> None:
     text = src.read_text(encoding="utf-8")
     body = render_markdown(text)
-    page = HTML_TEMPLATE.format(title=html.escape(src.name), body=body)
+    page = HTML_TEMPLATE.format(
+        title=html.escape(src.name),
+        font_family=html.escape(font_family),
+        body=body,
+    )
     dst.write_text(page, encoding="utf-8")
 
 
@@ -142,7 +184,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("input", nargs="?", help="Input Markdown/text file.")
     parser.add_argument("-o", "--output", help="Output HTML file.")
+    parser.add_argument("--font", default="Tahoma", help="System font family to use for prose/RTL text.")
+    parser.add_argument("--list-fonts", action="store_true", help="List installed system fonts and exit.")
     args = parser.parse_args(argv)
+
+    if args.list_fonts:
+        for f in list_system_fonts():
+            print(f)
+        return 0
 
     if not args.input:
         print("Smart RTL - Bidirectional Markdown to HTML Converter")
@@ -151,16 +200,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         src = Path(raw)
         dst = src.with_suffix(".rtl.html")
+        font_choice = input(f"Font family (blank = {args.font}): ").strip() or args.font
     else:
         src = Path(args.input)
         dst = Path(args.output) if args.output else src.with_suffix(".rtl.html")
+        font_choice = args.font
 
     if not src.is_file():
         print(f"[ERROR] File not found: {src}", file=sys.stderr)
         return 1
 
-    convert_file(src, dst)
-    print(f"[OK] Saved BiDi-safe HTML to: {dst}")
+    convert_file(src, dst, font_family=font_choice)
+    print(f"[OK] Saved BiDi-safe HTML (font: {font_choice}) to: {dst}")
     return 0
 
 
