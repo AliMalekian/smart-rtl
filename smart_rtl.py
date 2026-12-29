@@ -198,6 +198,43 @@ def convert_file(src: Path, dst: Path, font_family: str = "Tahoma") -> None:
     dst.write_text(page, encoding="utf-8")
 
 
+def interactive_pick_font() -> str:
+    fonts = list_system_fonts()
+    current = load_default_font()
+    print(f"Smart RTL - System Font Picker ({len(fonts)} installed, current: {current})")
+    query = input("Filter keyword (blank = show popular Persian/UI fonts): ").strip()
+    if query:
+        matches = [f for f in fonts if query.lower() in f.lower()]
+    else:
+        popular_re = re.compile(
+            r"^(Vazirmatn|IRANSans|IRANYekan|B Nazanin|B Mitra|B Yekan|B Roya|B Zar|B Koodak|Tahoma|Segoe UI|Dubai|Shabnam|Sahel|Dana|Noto Sans Arabic)",
+            re.IGNORECASE,
+        )
+        matches = [f for f in fonts if popular_re.search(f)] or fonts[:30]
+
+    if not matches:
+        print(f"[WARN] No fonts matching '{query}'. Keeping '{current}'.")
+        return current
+
+    print("")
+    for idx, fname in enumerate(matches[:50], start=1):
+        mark = " *" if fname == current else ""
+        print(f"  [{idx:>2}] {fname}{mark}")
+    if len(matches) > 50:
+        print(f"  ... ({len(matches) - 50} more; type a narrower filter next time)")
+
+    sel = input("\nSelect font number (blank = keep current): ").strip()
+    if sel.isdigit():
+        i = int(sel) - 1
+        if 0 <= i < min(50, len(matches)):
+            chosen = matches[i]
+            path = save_default_font(chosen)
+            print(f"[OK] Saved default font: {chosen} ({path})")
+            return chosen
+    print(f"[INFO] Kept current font: {current}")
+    return current
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="smart-rtl",
@@ -208,6 +245,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--font", default=None, help="System font family to use for prose/RTL text.")
     parser.add_argument("--set-font", default=None, help="Save a default system font for future Smart RTL runs.")
     parser.add_argument("--get-font", action="store_true", help="Print the currently saved default font.")
+    parser.add_argument("--pick-font", action="store_true", help="Interactive numbered system font picker.")
     parser.add_argument("--list-fonts", action="store_true", help="List installed system fonts and exit.")
     args = parser.parse_args(argv)
 
@@ -218,6 +256,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.get_font:
         print(load_default_font())
+        return 0
+
+    if args.pick_font:
+        interactive_pick_font()
         return 0
 
     if args.set_font:
