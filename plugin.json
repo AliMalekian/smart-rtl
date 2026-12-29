@@ -1,0 +1,13 @@
+{
+    "name":  "smart-rtl",
+    "displayName":  "Smart RTL",
+    "description":  "Convert mixed RTL/LTR Markdown (Persian, Arabic, Hebrew, Urdu) to BiDi-safe HTML with system font picker while keeping code blocks strictly LTR.",
+    "version":  "1.1.0",
+    "logo":  "assets/logo.png",
+    "repository":  "https://github.com/AliMalekian/smart-rtl",
+    "suggestedPrompts":  [
+                             "List installed system fonts using smart_rtl.py",
+                             "Convert README.md to a BiDi-safe RTL HTML preview",
+                             "Help me choose a Persian font for Smart RTL previews"
+                         ]
+}

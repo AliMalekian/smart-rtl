@@ -1,0 +1,10 @@
+{
+    "name":  "smart-rtl",
+    "description":  "Convert mixed RTL/LTR Markdown (Persian, Arabic, Hebrew, Urdu) to BiDi-safe HTML with system font picker while keeping code blocks strictly LTR.",
+    "version":  "1.1.0",
+    "author":  {
+                   "name":  "AliMalekian"
+               },
+    "repository":  "https://github.com/AliMalekian/smart-rtl",
+    "skills":  "./skills"
+}
