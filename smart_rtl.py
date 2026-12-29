@@ -10,11 +10,32 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import List, Optional
+
+CONFIG_PATH = Path.home() / ".config" / "smart-rtl" / "config.json"
+
+
+def load_default_font() -> str:
+    try:
+        if CONFIG_PATH.is_file():
+            data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            font = data.get("fontFamily")
+            if isinstance(font, str) and font.strip():
+                return font.strip()
+    except Exception:
+        pass
+    return "Tahoma"
+
+
+def save_default_font(font_family: str) -> Path:
+    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG_PATH.write_text(json.dumps({"fontFamily": font_family}, indent=2), encoding="utf-8")
+    return CONFIG_PATH
 
 FALLBACK_FONTS = [
     "Vazirmatn",
@@ -184,7 +205,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("input", nargs="?", help="Input Markdown/text file.")
     parser.add_argument("-o", "--output", help="Output HTML file.")
-    parser.add_argument("--font", default="Tahoma", help="System font family to use for prose/RTL text.")
+    parser.add_argument("--font", default=None, help="System font family to use for prose/RTL text.")
+    parser.add_argument("--set-font", default=None, help="Save a default system font for future Smart RTL runs.")
+    parser.add_argument("--get-font", action="store_true", help="Print the currently saved default font.")
     parser.add_argument("--list-fonts", action="store_true", help="List installed system fonts and exit.")
     args = parser.parse_args(argv)
 
@@ -193,6 +216,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f)
         return 0
 
+    if args.get_font:
+        print(load_default_font())
+        return 0
+
+    if args.set_font:
+        path = save_default_font(args.set_font.strip())
+        print(f"[OK] Default Smart RTL font saved: {args.set_font.strip()} ({path})")
+        return 0
+
+    default_font = args.font or load_default_font()
+
     if not args.input:
         print("Smart RTL - Bidirectional Markdown to HTML Converter")
         raw = input("Enter input .md/.txt file path: ").strip().strip('"')
@@ -200,11 +234,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         src = Path(raw)
         dst = src.with_suffix(".rtl.html")
-        font_choice = input(f"Font family (blank = {args.font}): ").strip() or args.font
+        font_choice = input(f"Font family (blank = {default_font}): ").strip() or default_font
     else:
         src = Path(args.input)
         dst = Path(args.output) if args.output else src.with_suffix(".rtl.html")
-        font_choice = args.font
+        font_choice = default_font
 
     if not src.is_file():
         print(f"[ERROR] File not found: {src}", file=sys.stderr)
